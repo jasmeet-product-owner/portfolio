@@ -76,7 +76,7 @@ h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
 .swap > .b{opacity:0;filter:blur(6px);transform:scale(.6) rotate(-30deg)}
 .swap.on > .a{opacity:0;filter:blur(6px);transform:scale(.6) rotate(30deg)}
 .swap.on > .b{opacity:1;filter:none;transform:none}
-.swap svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.swap svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* 9 · Doherty: instant press feedback */
 a,button,[role="button"],.rec{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -88,8 +88,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 nav{position:fixed;top:12px;left:0;right:0;z-index:30;pointer-events:none}
 nav .bar{pointer-events:auto}
 nav .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:99px;padding:6px 6px 6px 16px;box-shadow:var(--shadow)}
-.logo{font-family:var(--head);font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px;min-height:44px}
-.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+.logo{font-family:var(--head);font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px;min-height:44px;min-width:0}
+.logo a{display:flex;align-items:center;min-height:44px;min-width:0}
+.logo-ph{position:relative;overflow:hidden;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:#fff;font-family:var(--head);font-weight:700;font-size:13px;cursor:zoom-in;transition:transform var(--fast)}
+.logo-ph:disabled{cursor:default}
+.logo-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (hover:hover) and (pointer:fine){.logo-ph:not(:disabled):hover{transform:scale(1.12)}}
+/* photo pop-out: native <dialog> gives focus trap, Esc and backdrop for free */
+.photo-dlg{margin:auto;border:0;padding:0;border-radius:26px;background:var(--card);width:min(440px,90vw);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.photo-dlg[open]{animation:photo-in 340ms var(--spring)}
+.photo-dlg::backdrop{background:rgba(10,12,24,.6);backdrop-filter:blur(6px)}
+.photo-dlg img{display:block;width:100%;height:auto;max-height:85vh;object-fit:cover}
+@keyframes photo-in{from{opacity:0;transform:scale(.4) translate(-60%,-60%)}}
+body:has(.photo-dlg[open]){overflow:hidden}
 .links{display:flex;gap:4px;align-items:center}
 .links a{font-size:14px;color:var(--muted);padding:0 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px;transition:background var(--fast),color var(--fast),transform var(--fast)}
 @media (hover:hover) and (pointer:fine){.links a:hover{background:var(--soft);color:var(--ink)}}
@@ -395,10 +406,13 @@ section{padding-top:128px;scroll-margin-top:40px}
 <body>
 
 <nav><div class="wrap"><div class="bar">
-  <a href="#top" class="logo"><i>JS</i><span>Jasmeet Singh</span></a>
+  <div class="logo">
+    <button class="logo-ph" id="me-btn" aria-label="Enlarge photo of Jasmeet Singh"><img src="jasmeet.jpg" alt="" onerror="this.parentNode.disabled=true;this.remove()">JS</button>
+    <a href="#top"><span>Jasmeet Singh</span></a>
+  </div>
   <div class="links">
-    <a href="#how" class="hide-sm">How I work</a>
     <a href="#work" class="hide-sm">Work</a>
+    <a href="#how" class="hide-sm">How I work</a>
     <a href="#experience" class="hide-sm">Experience</a>
     <a href="#recs" class="hide-sm" data-recs-link>Recommendations</a>
     <a href="#contact" class="mail" data-mail>Email me</a>
@@ -412,8 +426,8 @@ section{padding-top:128px;scroll-margin-top:40px}
   </div>
 </div>
 <div class="menu" id="menu">
-  <a href="#how">How I work<span>→</span></a>
   <a href="#work">Selected work<span>→</span></a>
+  <a href="#how">How I work<span>→</span></a>
   <a href="#experience">Experience<span>→</span></a>
   <a href="#side">Side project<span>→</span></a>
   <a href="#recs" data-recs-link>Recommendations<span>→</span></a>
@@ -460,20 +474,20 @@ section{padding-top:128px;scroll-margin-top:40px}
 
 <div class="stats wrap"><div class="grid focus-grid" id="stats"></div></div>
 
-<section id="how" class="wrap">
-  <div class="head rv">
-    <div><span class="label">How I work</span><h2>Six habits behind<br>every tool I ship.</h2></div>
-    <p>I don't have the PM title yet. But every tool I build for my team starts with the same questions a product manager asks.</p>
-  </div>
-  <div class="grid focus-grid" id="principles"></div>
-</section>
-
 <section id="work" class="wrap">
   <div class="head rv">
     <div><span class="label">Selected work</span><h2>Problems I owned,<br>end to end.</h2></div>
     <p>Open any card to see the problem, who it was for, the decisions I made and what changed.</p>
   </div>
   <div class="grid focus-grid" id="cases"></div>
+</section>
+
+<section id="how" class="wrap">
+  <div class="head rv">
+    <div><span class="label">How I work</span><h2>Six habits behind<br>every tool I ship.</h2></div>
+    <p>I don't have the PM title yet. But every tool I build for my team starts with the same questions a product manager asks.</p>
+  </div>
+  <div class="grid focus-grid" id="principles"></div>
 </section>
 
 <section id="experience" class="wrap">
@@ -556,6 +570,11 @@ section{padding-top:128px;scroll-margin-top:40px}
   </div>
 </div>
 
+<dialog class="photo-dlg" id="photo" aria-label="Photo of Jasmeet Singh">
+  <button class="close" aria-label="Close">×</button>
+  <img src="jasmeet.jpg" alt="Jasmeet Singh">
+</dialog>
+
 <!-- email chooser (8 · Hick's law: 3 main choices, 2 secondary) -->
 <div class="modal mp" id="mailpick" aria-hidden="true">
   <div class="scrim" data-mclose></div>
@@ -592,6 +611,27 @@ const PRINCIPLES = [
 
 // Each case: `attribution` defaults to ATTRIBUTION when not set.
 const CASES = [
+  {
+    title: "Expandi: post-engagement campaigns that keep up with how people post",
+    type: "Product teardown", tags: ["Process improvement", "RICE", "LinkedIn outreach"],
+    metric: "156 → few", metricLabel: "campaigns a year for someone posting 3× a week",
+    summary: "Expandi can turn people who engage with a LinkedIn post into leads, but a campaign tracks only 3 posts and locks once live. I mapped the journey, sized the gap and proposed a phased fix.",
+    problem: "A post-engagement campaign holds 3 post links, locks at activation, can't be duplicated and only captures engagement while live. People post 2–5 times a week and nearly all comments land within 48 hours, so users either build a new campaign for every post (~156 a year) or wait and lose most early engagers.",
+    users: "Founders posting from a personal profile, in-house growth marketers running a company page plus leaders, and agencies posting weekly for 5–20 clients.",
+    decisions: [
+      "Walked the real journey in my own account and documented where it breaks: \"Add post\" does nothing on a live campaign",
+      "Benchmarked 7 tools; only 2 follow new posts automatically, and two others re-check posts every 12 hours, which shows a rolling window is realistic",
+      "Kept the protections the limits exist for (sync load, LinkedIn limits, no double contact) and changed what the user manages: a profile or page, not individual posts",
+      "Scored 5 options with RICE and rejected simply raising the limit to 10, because the list would still lock at launch",
+    ],
+    outcome: [
+      "Phase 1: add and swap posts on live campaigns, a 7-day tracking window that retires posts, and campaign duplication",
+      "Phase 2: track a profile or company page so new posts are added automatically, with per-plan limits",
+      "Delivered as a full proposal with user stories, acceptance criteria and a concept prototype",
+    ],
+    attribution: "Independent analysis from my own Expandi account. Not affiliated with Expandi.",
+    link: "https://drive.google.com/file/d/11G4iPG-jZtuCw23ca1L2GFu5EjU1KWgG/view",
+  },
   {
     title: "A content engine that finds the story, writes the draft and finds the people",
     type: "Internal product", tags: ["AI agents", "Content", "Lead gen"],
@@ -652,7 +692,7 @@ const CASES = [
   {
     title: "From raw footage to brand-ready reels",
     type: "Internal product", tags: ["AI video", "Brand"],
-    metric: "8", metricLabel: "reels shipped in the series",
+    metric: "15", metricLabel: "reels shipped per week",
     summary: "The company's weekly short-form video series needed consistent, on-brand edits without a long back-and-forth on every video.",
     problem: "Editing each video by hand was slow, and the style drifted from one video to the next. Feedback came late, when changes were expensive.",
     users: "The marketing team publishing the series, and the reviewer who approves every video.",
@@ -663,7 +703,7 @@ const CASES = [
       "Added quality checks (readability, audio levels) before delivery",
     ],
     outcome: [
-      "8 reels delivered through one consistent, approval-first process",
+      "15 reels a week delivered through one consistent, approval-first process",
       "Less rework because feedback comes before rendering, not after",
     ],
   },
@@ -773,7 +813,7 @@ $("#principles").innerHTML = PRINCIPLES.map((p, i) => `
 
 const ARROW = `<svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg>`;
 const PLUS = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
-const caseSpan = ["s-12 feature", "s-6", "s-6", "s-6", "s-6"];
+const caseSpan = ["s-12 feature", "s-12 feature", "s-6", "s-6", "s-6", "s-6"];
 $("#cases").innerHTML = CASES.map((c, i) => `
   <button class="card hover case ${caseSpan[i] || "s-6"} rv" data-i="${i}" style="transition-delay:${(i % 2) * 80}ms">
     <div class="top">
@@ -814,6 +854,7 @@ const openCase = (i, card) => {
       <div class="blk wide"><h4>Decisions I made</h4><ul>${c.decisions.map(d => `<li>${d}</li>`).join("")}</ul></div>
       <div class="blk wide"><h4>What changed</h4><ul>${c.outcome.map(d => `<li>${d}</li>`).join("")}</ul></div>
     </div>
+    ${c.link ? `<p style="margin-top:24px"><a class="btn primary" href="${c.link}" target="_blank" rel="noopener">Read the full proposal (PDF) <span class="arr">→</span></a></p>` : ""}
     <p class="attr">${c.attribution || ATTRIBUTION}</p>`;
   modal.classList.add("show"); modal.setAttribute("aria-hidden", "false"); sheet.scrollTop = 0; stage(true);
   const from = fromCard(); card.classList.add("hidden-src");
@@ -1047,6 +1088,11 @@ $("#mail-copy").addEventListener("click", async e => {
   setTimeout(() => { ico.classList.remove("on"); b.classList.remove("done"); txt.textContent = "Copy address"; }, 1800);
 });
 $("#li-link").addEventListener("click", e => { pulse(e.currentTarget); track("linkedin_click"); });
+
+/* ---------- photo pop-out from the logo square ---------- */
+const meBtn = $("#me-btn"), photo = $("#photo");
+meBtn.addEventListener("click", () => { if (meBtn.querySelector("img")) { photo.showModal(); track("open_photo"); } });
+photo.addEventListener("click", e => { if (e.target === photo || e.target.closest(".close")) photo.close(); });
 
 /* ---------- mobile menu ---------- */
 const burger = $("#burger"), menu = $("#menu");
